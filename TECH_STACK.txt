@@ -1,0 +1,49 @@
+================================================================================
+          DevScope – GitHub Developer Profile Analyzer: Technology Stack
+================================================================================
+
+1. CORE PROGRAMMING LANGUAGE
+   - Python (Python 3.9+ / 3.14)
+
+2. USER INTERFACE (GUI) & VISUAL DESIGN
+   - Tkinter & ttk: Native desktop windowing and widgets
+   - Custom Canvas Rendering: 360-degree doughnut ring chart for Language Distribution
+   - Design System: Custom Dark Glassmorphic Theme (#0e1323 background, #161b2b,
+     #1a1f30, #25293a glass containers, #adc6ff primary gradient, #4cd7f6 tertiary)
+   - Fonts: Segoe UI / Inter (Headlines & Body), Geist (Labels), Consolas (Code)
+
+3. GITHUB REST API INTEGRATION
+   - Requests (requests >= 2.28.0): HTTP client connecting to GitHub REST API v3
+   - Endpoints:
+     * GET https://api.github.com/users/{username} (User profile metadata)
+     * GET https://api.github.com/users/{username}/repos (Public repositories)
+     * GET https://api.github.com/users/{username}/events/public (Recent activity)
+   - Mandatory API Headers:
+     * Accept: application/vnd.github+json
+     * X-GitHub-Api-Version: 2026-03-10
+     * User-Agent: DevScope-GitHub-Analyzer
+     * Optional Authorization: Bearer <GITHUB_TOKEN>
+
+4. DATA ANALYTICS & STATISTICAL ENGINE
+   - Pandas (pandas >= 1.5.0): Converts raw repository JSON into DataFrames
+   - Analytics Calculated:
+     * Language percentage distribution (value_counts)
+     * Total repositories, total stars sum, total forks sum
+     * Top repositories ranking (sorted by stargazers_count descending)
+     * Dynamic AI Developer Insights generation
+
+5. IMAGE PROCESSING
+   - Pillow (PIL >= 9.0.0): Image resizing and ImageTk rendering for avatars
+
+6. FILE PERSISTENCE & DATA STORAGE
+   - github_repositories.csv: Exported repository records
+   - github_search_history.csv: Persistent search history tracking
+
+7. CONCURRENCY & ASYNCHRONOUS THREADING
+   - Python threading: Non-blocking background API calls with animated loader
+
+8. AUTOMATED TESTING
+   - Python unittest: Executed via 'python task_5.py --test'
+   - Validates formatters, username validation, API error handling, Pandas math,
+     and CSV exports (Prints: ALL TESTS PASSED SUCCESSFULLY)
+================================================================================
