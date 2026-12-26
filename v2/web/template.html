@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: https://avatars.githubusercontent.com; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>DevScope · GitHub profile analyzer</title>
+<link rel="icon" href="data:image/svg+xml;base64,%%MARK%%">
+<style>
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64,%%FONT%%) format("woff2")}
+%%CSS%%
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to analysis</a>
+<aside id="side"></aside><div id="shade" data-act="closemenu"></div>
+<div id="app">
+<header><div class="toolbar">
+  <button type="button" class="square mobile" aria-label="Open navigation" data-act="menu" id="menu"></button>
+  <form id="searchForm" autocomplete="off" role="search">
+    <label class="field" id="searchLabel"><span id="glass"></span><input type="search" aria-label="Search GitHub username or profile URL" placeholder="Search GitHub username or URL" id="search" spellcheck="false" maxlength="240" autocapitalize="none"><kbd>/</kbd></label>
+    <button class="primary" id="analyze">Analyze</button>
+  </form>
+  <div class="tools">
+    <button id="compareBtn" data-act="compare" title="Compare profiles" aria-label="Compare profiles"></button>
+    <button id="exportBtn" data-act="export" title="Export report" aria-label="Export report"></button>
+    <div class="line"></div>
+    <button class="square" data-act="theme" id="theme" title="Change theme" aria-label="Change theme"></button>
+  </div>
+</div></header>
+<main id="main" tabindex="-1"></main>
+</div>
+<div id="message" role="status" aria-live="polite" hidden></div>
+<div id="tip" role="tooltip" hidden></div>
+<dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+<script>
+const icons=%%ICONS%%, examples=%%SAMPLES%%, logo='data:image/svg+xml;base64,%%MARK%%';
+%%LOGIC%%
+</script>
+<script>
+%%APP%%
+</script>
+<!-- Bundled dependencies
+%%LICENSES%%
+-->
+</body>
+</html>
