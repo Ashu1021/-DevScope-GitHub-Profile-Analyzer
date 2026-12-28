@@ -23,6 +23,8 @@ For a browser-only version, open **DevScope.html** directly. This version uses t
 5. Return with **Home** or your browser’s Back button. The home page includes **Examples**, **Recent** searches and **Saved** profiles. Select **Light** or **Dark** in the upper-right corner on either screen. Your browser remembers the theme for this address.
 6. Press **/** to search, **?** for help or **Esc** to dismiss a dialog or cancel a lookup.
 
+On Home, the green tiles pulse toward the GitHub logo during a lookup. Turn on reduced motion in your device settings to skip animations. The **Analyzing** label still shows when a lookup is in progress.
+
 ## Reading the results
 
 - The public repository count comes from the profile. Stars and forks are sums over the loaded repositories, including forks and archived projects. DevScope loads at most five pages of 100 repositories in order of latest update. A notice identifies partial results.

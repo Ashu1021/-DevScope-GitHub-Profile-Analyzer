@@ -2012,12 +2012,28 @@ button.pair {
 
 /* Shared appearance switch */
 .themes {
-  display: flex;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 2px;
   background: var(--side);
   padding: 3px;
   border: 1px solid var(--border);
   border-radius: 12px;
+}
+.themes::before {
+  content: '';
+  box-sizing: border-box;
+  position: absolute;
+  z-index: -1;
+  inset: 3px auto 3px 3px;
+  width: calc(50% - 4px);
+  transform: translateX(calc(100% + 2px));
+  background: var(--soft);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  box-shadow: 0 1px 5px #0001;
 }
 .tools .themes button {
   width: auto;
@@ -2035,10 +2051,7 @@ button.pair {
   color: var(--text);
 }
 .themes button[aria-pressed='true'] {
-  background: var(--soft);
   color: var(--text);
-  border-color: var(--edge);
-  box-shadow: 0 1px 5px #0001;
 }
 .themes button[aria-pressed='true'] svg {
   color: var(--link);
@@ -2046,7 +2059,8 @@ button.pair {
 :root[data-theme='light'] .themes {
   background: #edf1f5;
 }
-:root[data-theme='light'] .themes button[aria-pressed='true'] {
+:root[data-theme='light'] .themes::before {
+  transform: translateX(0);
   background: #fff;
   border-color: #e1e6ec;
 }
@@ -2639,11 +2653,83 @@ button.pair {
     font-size: clamp(40px, 5vw, 58px);
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) {
+  .themes::before {
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .tiles g {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: unfurl 480ms ease-out calc(var(--step) * 28ms) backwards;
+  }
+  .busy .tiles g {
+    animation: scan 1.4s ease-in-out calc(var(--step) * -55ms) infinite;
+  }
+  @keyframes unfurl {
+    from {
+      opacity: 0;
+      transform: scaleY(0.35);
+    }
+    65% {
+      transform: scaleY(1.04);
+    }
+  }
+  @keyframes scan {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scaleY(1.06);
+    }
+    50% {
+      opacity: 0.33;
+      transform: scaleY(0.86);
+    }
+  }
+  .at-home #searchForm {
+    transition:
+      box-shadow 180ms,
+      border-color 180ms;
+  }
+  .shortcut {
+    transition:
+      translate 180ms,
+      box-shadow 180ms,
+      border-color 180ms;
+  }
+  .shortcut .icon,
+  #analyze:not(:disabled) .icon {
+    transition: translate 180ms;
+  }
+  @media (hover: hover) {
+    .shortcut:hover:not(:active) {
+      translate: 0 -3px;
+    }
+    .shortcut:hover .icon,
+    #analyze:enabled:hover .icon {
+      translate: 3px 0;
+    }
+  }
   .at-home .start,
   .at-home .startProfiles,
-  .hero {
-    animation: arrive 0.28s ease-out both;
+  .hero,
+  .metrics,
+  .hero ~ .charts {
+    animation: arrive 280ms ease-out backwards;
+  }
+  .at-home .startProfiles,
+  .metrics {
+    animation-delay: 60ms;
+  }
+  .hero ~ .charts {
+    animation-delay: 110ms;
+  }
+  .hero ~ .charts .ring circle {
+    animation: drawSlice 520ms cubic-bezier(0.22, 1, 0.36, 1) 135ms backwards;
+  }
+  @keyframes drawSlice {
+    from {
+      stroke-dasharray: 0 100;
+    }
   }
   @keyframes arrive {
     from {
@@ -2970,8 +3056,10 @@ let collection = historyList.length ? 'recent' : 'examples';
 function contributionMark() {
   const tiles = [];
   for (let col = -20; col <= 20; col++) {
+    if (Math.abs(col) < 4) continue;
+    // The two sides share a delay so the wave starts at the GitHub mark.
+    tiles.push(`<g style="--step:${Math.abs(col) - 4}">`);
     for (let row = -3; row <= 3; row++) {
-      if (Math.abs(col) < 4) continue;
       const seed = Math.abs(Math.sin(col * 37.7 + row * 17.3) * 3812) % 1;
       const weight = (1 - (Math.abs(col) - 4) / 18) * (1 - Math.abs(row) * 0.14);
       const level = seed < 0.52 ? 0 : seed < 0.77 ? 1 : seed < 0.94 ? 2 : 3;
@@ -2979,6 +3067,7 @@ function contributionMark() {
         `<rect x="${col * 14 - 5.5}" y="${row * 14 - 5.5}" width="11" height="11" rx="2.8" class="tile${level}" opacity="${weight.toFixed(2)}"/>`,
       );
     }
+    tiles.push('</g>');
   }
   return `<svg class="tiles" viewBox="-287 -56 574 112">${tiles.join('')}</svg><div class="githubMark">${icon('github', 46)}</div>`;
 }

@@ -149,8 +149,10 @@ let collection = historyList.length ? 'recent' : 'examples';
 function contributionMark() {
   const tiles = [];
   for (let col = -20; col <= 20; col++) {
+    if (Math.abs(col) < 4) continue;
+    // The two sides share a delay so the wave starts at the GitHub mark.
+    tiles.push(`<g style="--step:${Math.abs(col) - 4}">`);
     for (let row = -3; row <= 3; row++) {
-      if (Math.abs(col) < 4) continue;
       const seed = Math.abs(Math.sin(col * 37.7 + row * 17.3) * 3812) % 1;
       const weight = (1 - (Math.abs(col) - 4) / 18) * (1 - Math.abs(row) * 0.14);
       const level = seed < 0.52 ? 0 : seed < 0.77 ? 1 : seed < 0.94 ? 2 : 3;
@@ -158,6 +160,7 @@ function contributionMark() {
         `<rect x="${col * 14 - 5.5}" y="${row * 14 - 5.5}" width="11" height="11" rx="2.8" class="tile${level}" opacity="${weight.toFixed(2)}"/>`,
       );
     }
+    tiles.push('</g>');
   }
   return `<svg class="tiles" viewBox="-287 -56 574 112">${tiles.join('')}</svg><div class="githubMark">${icon('github', 46)}</div>`;
 }
