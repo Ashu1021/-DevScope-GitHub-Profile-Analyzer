@@ -1,5 +1,6 @@
 """DevScope desktop launcher. One local frontend and a read-only GitHub client."""
 import argparse
+import hashlib
 import json
 import sys
 import threading
@@ -16,6 +17,11 @@ LIMIT = threading.BoundedSemaphore(3)
 ROOT = Path(__file__).resolve().parent
 
 
+class DevScopeServer(ThreadingHTTPServer):
+    # On Windows SO_REUSEADDR can bind over a live listener and show an old UI.
+    allow_reuse_address = sys.platform != "win32"
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "DevScope/2"
     def log_message(self, *args):
@@ -28,6 +34,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
+        self.send_header("X-DevScope-UI", self.server.ui_id)
         self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.end_headers()
         try:
@@ -66,6 +73,35 @@ class Handler(BaseHTTPRequestHandler):
             self.send(404, b'{}')
 
 
+def open_server(port, page, launch):
+    """Reuse only a matching dashboard. Leave older running sessions alone."""
+    ui_id = hashlib.sha256(page).hexdigest()
+    candidates = [port]
+    if port == PORT and launch:
+        candidates.append(PORT + 1)
+    for candidate in candidates:
+        try:
+            httpd = DevScopeServer((HOST, candidate), Handler)
+            break
+        except OSError:
+            if not launch:
+                continue
+            base = f"http://{HOST}:{candidate}/"
+            try:
+                with urlopen(base + "alive", timeout=1) as response:
+                    if (response.headers.get("X-DevScope-UI") == ui_id
+                            and response.read(90) == b'{"app":"DevScope-2"}'):
+                        webbrowser.open(base)
+                        return None
+            except OSError:
+                pass
+    else:
+        httpd = DevScopeServer((HOST, 0), Handler)
+    httpd.page = page
+    httpd.ui_id = ui_id
+    return httpd
+
+
 def main():
     parser = argparse.ArgumentParser(description="DevScope local GitHub analyzer")
     parser.add_argument("--no-browser",action="store_true")
@@ -76,21 +112,10 @@ def main():
     else:
         from build import build
         page = build()
-    try:
-        httpd = ThreadingHTTPServer((HOST, args.port), Handler)
-    except OSError:
-        if not args.no_browser:
-            base = f"http://{HOST}:{args.port}/"
-            try:
-                with urlopen(base+"alive", timeout=1) as res:
-                    if res.read(90)==b'{"app":"DevScope-2"}':
-                        webbrowser.open(base)
-                        return
-            except OSError:
-                pass
-        httpd = ThreadingHTTPServer((HOST, 0), Handler)
+    httpd = open_server(args.port, page, not args.no_browser)
+    if httpd is None:
+        return
     with httpd:
-        httpd.page=page
         address = f"http://{HOST}:{httpd.server_port}/"
         httpd.last=time.monotonic()
         if args.no_browser:

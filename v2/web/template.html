@@ -13,24 +13,46 @@
 %%CSS%%
 </style>
 </head>
-<body>
+<body class="at-home">
 <a class="skip" href="#main">Skip to analysis</a>
 <aside id="side"></aside><div id="shade" data-act="closemenu"></div>
 <div id="app">
 <header><div class="toolbar">
+  <div id="homeBrand" class="brand"><img alt="" src="data:image/svg+xml;base64,%%MARK%%">DevScope</div>
   <button type="button" class="square mobile" aria-label="Open navigation" data-act="menu" id="menu"></button>
   <form id="searchForm" autocomplete="off" role="search">
     <label class="field" id="searchLabel"><span id="glass"></span><input type="search" aria-label="Search GitHub username or profile URL" placeholder="Search GitHub username or URL" id="search" spellcheck="false" maxlength="240" autocapitalize="none"><kbd>/</kbd></label>
     <button class="primary" id="analyze">Analyze</button>
   </form>
   <div class="tools">
+    <button class="bare" data-act="help" id="homeHelp" aria-label="Help and shortcuts"></button>
     <button id="compareBtn" data-act="compare" title="Compare profiles" aria-label="Compare profiles"></button>
     <button id="exportBtn" data-act="export" title="Export report" aria-label="Export report"></button>
     <div class="line"></div>
-    <button class="square" data-act="theme" id="theme" title="Change theme" aria-label="Change theme"></button>
+    <div class="themes" role="group" aria-label="Color theme">
+      <button data-act="theme" data-id="light" aria-label="Light theme" title="Light theme">Light</button>
+      <button data-act="theme" data-id="dark" aria-label="Dark theme" title="Dark theme">Dark</button>
+    </div>
   </div>
 </div></header>
 <main id="main" tabindex="-1"></main>
+<template id="homePage">
+  <section class="start" aria-labelledby="welcomeTitle">
+    <div id="constellation" aria-hidden="true"></div>
+    <h1 id="welcomeTitle">GitHub profile <span>analyzer</span></h1>
+    <p>Explore repositories, languages and contributions for any public GitHub profile.</p>
+    <div id="lookup"></div>
+    <div id="lookupError" role="alert" hidden></div>
+  </section>
+  <section class="startProfiles" aria-label="Profile shortcuts">
+    <div id="collections" role="group" aria-label="Choose profiles"></div>
+    <div id="profiles"></div>
+  </section>
+  <footer class="startFoot">
+    <span id="publicHint"></span>
+    <span><kbd>/</kbd> Focus search</span>
+  </footer>
+</template>
 </div>
 <div id="message" role="status" aria-live="polite" hidden></div>
 <div id="tip" role="tooltip" hidden></div>

@@ -61,14 +61,14 @@ function cache(d) {
 const memory = new Map();
 const readCache = (id) =>
   memory.get(id) || get('data.' + id, null) || (Object.hasOwn(examples, id) ? examples[id] : null);
-const initial = readCache(get('last', 'ggerganov')) || examples.ggerganov;
-let current = initial,
-  stats = Model.stats(current),
+const searchForm = $('searchForm');
+let current = null,
+  stats = null,
   second = null,
-  view = 'overview',
+  view = 'home',
   span = 365,
   page = 1,
-  mode = get('theme', 'dark'),
+  mode = get('theme', 'dark') === 'light' ? 'light' : 'dark',
   saved = get('saved', []),
   historyList = get('history', []),
   pending,
@@ -78,16 +78,21 @@ let current = initial,
   topSort = 'stars';
 function applyTheme() {
   document.documentElement.dataset.theme = mode;
-  $('theme').innerHTML = icon(mode === 'dark' ? 'sun' : 'moon', 19);
-  $('theme').title = mode === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+  for (const b of document.querySelectorAll('[data-act="theme"]'))
+    b.setAttribute('aria-pressed', String(b.dataset.id === mode));
 }
 function setup() {
+  for (const b of document.querySelectorAll('[data-act="theme"]'))
+    b.innerHTML =
+      icon(b.dataset.id === 'light' ? 'sun' : 'moon', 16) + '<span>' + b.textContent + '</span>';
+  $('homeHelp').innerHTML = icon('circle-help', 17) + '<span>Help</span>';
   $('menu').innerHTML = icon('menu', 22);
   $('glass').innerHTML = icon('search', 19);
   $('analyze').innerHTML = 'Analyze ' + icon('arrow-right', 17);
   $('compareBtn').innerHTML = icon('git-compare-arrows') + '<span>Compare</span>';
   $('exportBtn').innerHTML = icon('download', 17) + '<span>Export</span>' + icon('chevron-down', 14);
   applyTheme();
+  history.replaceState({ screen: 'home' }, '');
   render();
 }
 function notify(text, error = false) {
@@ -133,6 +138,63 @@ const navs = [
   ['history', 'history', 'History'],
 ];
 const starters = ['ashu1021', 'ggerganov', 'karpathy', 'torvalds'];
+const collections = [
+  ['examples', 'layers', 'Examples'],
+  ['recent', 'history', 'Recent'],
+  ['saved', 'bookmark', 'Saved'],
+];
+let collection = historyList.length ? 'recent' : 'examples';
+
+// Decorative squares are independent of the statistics on the results screen.
+function contributionMark() {
+  const tiles = [];
+  for (let col = -20; col <= 20; col++) {
+    for (let row = -3; row <= 3; row++) {
+      if (Math.abs(col) < 4) continue;
+      const seed = Math.abs(Math.sin(col * 37.7 + row * 17.3) * 3812) % 1;
+      const weight = (1 - (Math.abs(col) - 4) / 18) * (1 - Math.abs(row) * 0.14);
+      const level = seed < 0.52 ? 0 : seed < 0.77 ? 1 : seed < 0.94 ? 2 : 3;
+      tiles.push(
+        `<rect x="${col * 14 - 5.5}" y="${row * 14 - 5.5}" width="11" height="11" rx="2.8" class="tile${level}" opacity="${weight.toFixed(2)}"/>`,
+      );
+    }
+  }
+  return `<svg class="tiles" viewBox="-287 -56 574 112">${tiles.join('')}</svg><div class="githubMark">${icon('github', 46)}</div>`;
+}
+function displayCollection() {
+  const ids = { examples: starters, recent: historyList, saved }[collection];
+  for (const button of $('collections').children)
+    button.setAttribute('aria-pressed', String(button.dataset.id === collection));
+  $('profiles').innerHTML =
+    ids
+      .map((id) => {
+        const d = readCache(id) || { user: { login: id } };
+        const n = d.user.public_repos;
+        const detail = n == null ? 'Load profile' : fmt(n) + (n === 1 ? ' repository' : ' repositories');
+        return `<button class="shortcut" data-act="open" data-id="${esc(id)}" title="Open @${esc(d.user.login)}">
+      ${avatar(d, 36)}<span class="shortcutName"><strong>${esc(d.user.login)}</strong><small>${detail}</small></span>${icon('chevron-right', 16)}
+    </button>`;
+      })
+      .join('') ||
+    `<p class="emptyCollection">${collection === 'saved' ? 'Use the bookmark on a profile to save it here.' : 'Your recent searches will appear here.'}</p>`;
+}
+function showHome() {
+  document.title = 'DevScope · GitHub profile analyzer';
+  $('main').replaceChildren($('homePage').content.cloneNode(true));
+  $('constellation').innerHTML = contributionMark();
+  $('lookup').append(searchForm);
+  $('search').placeholder = 'GitHub username or profile URL';
+  $('search').setAttribute('aria-describedby', 'lookupError');
+  $('search').removeAttribute('aria-invalid');
+  $('publicHint').innerHTML = icon('shield-check', 15) + 'Public data only · No sign-in required';
+  $('collections').innerHTML = collections
+    .map(
+      ([id, ic, label]) =>
+        `<button data-act="collection" data-id="${id}" aria-controls="profiles">${icon(ic, 16)}${label}</button>`,
+    )
+    .join('');
+  displayCollection();
+}
 function side() {
   const nav = (items) =>
     items
@@ -142,8 +204,8 @@ function side() {
       )
       .join('');
   $('side').innerHTML =
-    `<button data-act="nav" data-id="overview" class="brand"><img src="${logo}" alt="">DevScope</button>
-  <nav aria-label="Main"><h4>Workspace</h4>${nav(navs.slice(0, 4))}<div class="rule"></div>${nav(navs.slice(4))}</nav>
+    `<button data-act="nav" data-id="home" class="brand" title="Return home"><img src="${logo}" alt="">DevScope</button>
+  <nav aria-label="Main"><button data-act="nav" data-id="home" class="nav homeLink">${icon('arrow-right', 17)}Home</button><h4>Workspace</h4>${nav(navs.slice(0, 4))}<div class="rule"></div>${nav(navs.slice(4))}</nav>
   <div class="quick"><h4>Quick access</h4>${starters
     .map((id) => {
       const d = readCache(id);
@@ -506,8 +568,20 @@ function footer() {
   return `<footer><span>${icon('github', 15)} Public GitHub data · ${label} ${dt(current.fetched)}${stats.partial ? ' · Partial coverage' : ''}</span><button class="textlink" data-act="refresh">${icon('refresh-cw', 14)}Refresh</button></footer>`;
 }
 function render() {
-  side();
   $('tip').hidden = true;
+  document.body.classList.toggle('at-home', view === 'home');
+  if (view === 'home') {
+    $('side').replaceChildren();
+    showHome();
+    return;
+  }
+  if (!searchForm.closest('header')) {
+    $('menu').after(searchForm);
+    $('search').placeholder = 'Search GitHub username or URL';
+    $('search').removeAttribute('aria-describedby');
+    $('search').removeAttribute('aria-invalid');
+  }
+  side();
   document.title = `${current.user.login} · DevScope`;
   const title = view === 'compare' ? 'Compare profiles' : navs.find((n) => n[0] === view)?.[2];
   const head = `<div class="pagehead"><div><button class="bare" data-act="nav" data-id="overview">${icon('chevron-left', 15)}Overview</button><h1>${title}</h1></div>
@@ -529,18 +603,33 @@ function render() {
     (!['history', 'saved', 'compare'].includes(view) ? footer() : '');
   $('compareBtn').classList.toggle('mint', view === 'compare');
 }
-function goto(target) {
+function goto(target, restored = false) {
   document.body.classList.remove('menuopen');
+  if (!restored && target === 'overview' && view === 'home') history.pushState({ screen: 'results' }, '');
+  if (target === 'home') {
+    if (!restored && history.state?.screen === 'results') {
+      history.back();
+      return;
+    }
+    $('message').hidden = true;
+    $('search').value = '';
+    collection = historyList.length ? 'recent' : 'examples';
+  }
   view = target;
   render();
   window.scrollTo(0, 0);
+  $('main').focus({ preventScroll: true });
 }
+window.addEventListener('popstate', (e) => {
+  stop();
+  close();
+  goto(e.state?.screen === 'results' && current ? 'overview' : 'home', true);
+});
 function selectData(d) {
   current = d;
   stats = Model.stats(d);
   page = 1;
   filters = { query: '', language: '', kind: '', sort: 'stars' };
-  put('last', d.user.login.toLowerCase());
 }
 function modal(title, body) {
   if (!$('dialog').open) lastFocus = document.activeElement;
@@ -729,17 +818,29 @@ async function load(login, signal) {
 }
 function busy(on) {
   document.body.classList.toggle('busy', on);
-  $('analyze').innerHTML = on ? 'Loading ' + icon('refresh-cw', 15) : 'Analyze ' + icon('arrow-right', 17);
+  searchForm.setAttribute('aria-busy', String(on));
+  $('analyze').innerHTML = on
+    ? 'Analyzing ' + icon('refresh-cw', 15)
+    : 'Analyze ' + icon('arrow-right', 17);
   $('analyze').disabled = on;
+  $('search').readOnly = on;
   if ($('compareForm'))
     for (const b of $('dialog').querySelectorAll('button:not([data-act="close"])')) b.disabled = on;
 }
 async function analyze(raw, { other = false, local = false, refresh = false } = {}) {
   const login = Model.username(raw).toLowerCase();
-  const error = (text) =>
-    other && $('dialog').open && $('compareError')
-      ? ($('compareError').textContent = text)
-      : notify(text, true);
+  if ($('lookupError')) $('lookupError').hidden = true;
+  const error = (text) => {
+    if (other && $('dialog').open && $('compareError')) $('compareError').textContent = text;
+    else if (view === 'home') {
+      $('lookupError').textContent = text;
+      $('lookupError').hidden = false;
+      if (!local) {
+        $('search').setAttribute('aria-invalid', 'true');
+        $('search').focus();
+      }
+    } else notify(text, true);
+  };
   if (!login) return error('Enter a GitHub username or a profile URL, such as github.com/Ashu1021.');
   if (other && login === current.user.login.toLowerCase())
     return error('Choose a different profile to compare.');
@@ -806,6 +907,10 @@ document.addEventListener('submit', (e) => {
   if (e.target.id === 'compareForm') analyze($('other').value, { other: true });
 });
 document.addEventListener('input', (e) => {
+  if (e.target.id === 'search' && $('lookupError')) {
+    $('lookupError').hidden = true;
+    $('search').removeAttribute('aria-invalid');
+  }
   if (e.target.id === 'repoQuery') {
     filters.query = e.target.value;
     updateRows();
@@ -843,9 +948,13 @@ document.addEventListener('click', (e) => {
       $('message').hidden = true;
       break;
     case 'theme':
-      mode = mode === 'light' ? 'dark' : 'light';
+      mode = id;
       put('theme', mode);
       applyTheme();
+      break;
+    case 'collection':
+      collection = id;
+      displayCollection();
       break;
     case 'nav':
       if (id === 'repos') reset();

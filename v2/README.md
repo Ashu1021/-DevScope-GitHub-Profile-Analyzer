@@ -4,7 +4,7 @@ DevScope turns a public GitHub username into a portfolio overview. Explore repos
 
 ## Start the app
 
-On Windows, double-click **DevScope.exe** if you have the release build. The dashboard opens in your default browser. It runs on your own machine and needs no GitHub sign-in. Closing the app tabs stops the local server after about three minutes.
+On Windows, double-click **DevScope.exe** if you have the release build. The home page opens in your default browser. It runs on your own machine and needs no GitHub sign-in. Closing the app tabs stops the local server after about three minutes.
 
 From the extracted source folder, run the following command with Python 3.10 or newer. The app uses only the standard library.
 
@@ -16,11 +16,12 @@ For a browser-only version, open **DevScope.html** directly. This version uses t
 
 ## Try it
 
-1. Open **Ashu1021** under Quick access or enter a GitHub profile URL. Use **Analyze** or the refresh icon to fetch the latest public data.
+1. On **Home**, enter a username or GitHub profile URL and choose **Analyze**. Or select **Ashu1021** under **Examples** to open a snapshot. Use the refresh icon to fetch its latest data.
 2. Select **Python** in the language chart. Search for **devscope**, then click the repository name to inspect its metadata. The CSV button exports only matching rows across all pages.
 3. Open **Profile review** for specific suggestions about the profile and its projects. The public profile repository check only verifies the name. It does not check README contents.
 4. Select **Compare** and choose another account. **Export** offers a comparison CSV, the two profiles as JSON or a printable view. You can choose Save as PDF in the print dialog.
-5. Press **/** to search, **?** for help or **Esc** to dismiss a dialog or cancel a lookup.
+5. Return with **Home** or your browser’s Back button. The home page includes **Examples**, **Recent** searches and **Saved** profiles. Select **Light** or **Dark** in the upper-right corner on either screen. Your browser remembers the theme for this address.
+6. Press **/** to search, **?** for help or **Esc** to dismiss a dialog or cancel a lookup.
 
 ## Reading the results
 
@@ -46,7 +47,7 @@ The app sends requests to GitHub for public profile data, repositories, events, 
 
 ## Test and build
 
-Run the seven Python tests and nine JavaScript tests offline. The JavaScript tests use Node.js 20 or newer. Node is optional for running the app.
+Run the Python and JavaScript tests offline. The JavaScript tests use Node.js 20 or newer. Node is optional for running the app.
 
 ```sh
 python -m unittest discover -s tests

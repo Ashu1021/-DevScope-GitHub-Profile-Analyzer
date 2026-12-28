@@ -2,7 +2,9 @@
 
 Explore a developer’s public repositories, compare two profiles and see how activity changes over time. DevScope runs locally with Python and JavaScript. You can try it without a GitHub account or API key.
 
-**[Download version 2.0](https://github.com/Ashu1021/-DevScope-GitHub-Profile-Analyzer/releases/tag/v2.0.0)** · [Source code](v2/) · [Technical guide](v2/README.md) · [Test suite](v2/tests/)
+**[Download the latest release](https://github.com/Ashu1021/-DevScope-GitHub-Profile-Analyzer/releases/latest)** · [Source code](v2/) · [Technical guide](v2/README.md) · [Test suite](v2/tests/)
+
+Start on **Home** with a GitHub username, profile URL or example. Choose **Light** or **Dark** in the upper-right corner. After analysis, the dashboard shows repositories, languages and activity.
 
 ![Sample analysis of the public karpathy profile showing repository counts, contributions and primary languages](docs/devscope-overview.png)
 
@@ -14,13 +16,15 @@ From the repository root, use Python 3.10 or newer.
 python v2/server.py
 ```
 
-The dashboard opens in your browser. The Python server uses only the standard library. To run the packaged Windows app, open **DevScope.exe** from the release. The Windows build is unsigned.
+The home page opens in your browser. The Python server uses only the standard library. To run the packaged Windows app, open **DevScope.exe** from the release. The Windows build is unsigned.
 
 For a portable version, download **DevScope.html** and open it locally. The portable version uses repository creation history when a recent contribution calendar is unavailable.
 
 ## Explore a profile
 
-- **Search** by username or GitHub profile URL. Filter repositories by language, keywords, topics and fork status.
+- On **Home**, enter a username or GitHub profile URL and select **Analyze**. You can also open a profile from **Examples**, **Recent** or **Saved**.
+- Choose **Light** or **Dark** on either screen. Your browser remembers your choice for this address.
+- **Filter repositories** by language, keywords, topics and fork status.
 - **Compare** two accounts side by side. Review stars, forks, primary languages and contributions in the same view.
 - **Review a portfolio** for missing project descriptions, links and topics. The checklist uses rules that you can inspect in the code.
 - **Export** filtered repositories to CSV, download a JSON snapshot or print a report.
@@ -35,7 +39,7 @@ The [JavaScript analysis module](v2/web/model.js) calculates language shares, ag
 
 ## Run the tests
 
-The 16 offline tests cover pagination, missing data, aggregation, streaks, input validation, filtering, CSV output and the portable build. The JavaScript tests require Node.js 20 or newer.
+The offline tests cover app startup, pagination, missing data, aggregation, streaks, input validation, filtering, CSV output and the portable build. The JavaScript tests require Node.js 20 or newer.
 
 ```sh
 cd v2
